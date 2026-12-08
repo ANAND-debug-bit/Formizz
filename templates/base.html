@@ -90,4 +90,36 @@
         {% block content %}{% endblock %}
     </main>
 
+    <script>
+        (function() { 
+            const root = document.documentElement();
+            const SunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const toggleBtn = document.getElementById('theme-toggle');
+
+            function updateIcons(theme) {
+                if (theme == 'dark') {
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                } else {
+                    moonIcon.classList.remove('hidden');
+                    sunIcon.classList.add('hidden');
+                }
+            }
+
+            updateIcons(root.getAttribute('data-theme'));
+
+            toggleBtn.addEventListener('click' , function () {
+                const current = root.getAttribute('data-theme') === 'dark' ?'dark' : 'Light' ;
+                const next = current === 'dark' ?'dark' : 'Light' ;
+                root.setAttribute('data-theme' , next ) ;
+                localStorage.setItem('theme' , next );
+                updateIcons(next);
+            });
+        })();
+    </script>
+    </body>
+    </html>
+    
+
 
