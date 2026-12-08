@@ -28,3 +28,22 @@ class AIGrader:
             f"User answer: {user_answer} \n"
             "Score (0-10):"
         )
+
+        try:
+            response = self.client.generate_content(model = self.model_name , contents = prompt )
+            raw = (response.text or "").strip()
+            match = re.search(r"(-?\d+)", raw)
+            score = int(match.group(1)) if match else 0 
+
+        except Exception as error:
+            msg = str(error) or ""
+            status_code = getattr(error,"status_code", None) or getattr(error, "code", None)
+            if status_code == 503:
+                raise AIModelUnavailableError(msg)
+            if status_code == 429:
+                raise AIRateLimitError(msg)
+            print(error)
+            score = 0
+
+        return max(0, min(10,score))
+
