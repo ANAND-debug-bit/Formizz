@@ -67,4 +67,35 @@ def register():
         existing_user = User.query.filter_by(username=username).first()
         if existing_user:
             flash("Username is already taken." , "error")
-            return render_template("register.html" , username=username)
+            return render_template("register.html" , username=username) , 409
+
+        user = User(username=username)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+
+        session.pop("quiz_state" , None)
+        session["user_id"] = user.id
+        flash("Registration successful." , "success")
+        return redirect(url_for("index"))
+
+    return render_template("register.html")
+
+def logout():
+    session.pop("user_id" , None)
+    session.pop("quiz_state" , None)
+    flash("Logged out." , "success")
+    return redirect(url_for("index"))
+
+def register_auth_routes(app):
+    @app.before_request
+    def load_current_user():
+        g.current_user = _get_session_user()
+
+    @app.context_processor
+    def inject_auth_user():
+        return {"current_user":g.get("current_user")}
+
+    app.add_url_rule("/login", view_func = login, methods =["GET" , "POST"])
+    app.add_url_rule("/register" , view_func=register, methods=["GET" , "POST"])
+    app.add_url_rule("/logout", view_func=logout, methods=["POST"])
