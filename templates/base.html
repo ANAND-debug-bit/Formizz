@@ -11,7 +11,7 @@
             const saved = localStorage.getItem('theme');
             const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)')).matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme' , theme);
-        })():
+        })();
         </script>
         {% block head_extra %}{% endblock %}
 </head>
@@ -61,6 +61,33 @@
     </header>
 
 
+    <main class="mx-auto max-w-6xl p-4">
+        {% if not config.GEMINI_API_KEY_CONFIGURED %}
+            <div class="alert alert-warning mb-4">
+                <span>Gemini API key is not configured. AI grading is disabled, so answers will be graded with the fallback logic.</span>
+            </div>
+        {% endif %}
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="toast toast-top toast-end z-50" id="flash-toast">
+                    {% for category, message in messages %}
+                        {% set alert_class = 'alert-error' if category == 'error' else 'alert-success' %}
+                        <div class="alert {{ alert_class }} shadow-lg">
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <script>
+                    setTimeout(function () {
+                        var toast = document.getElementById('flash-toast');
+                        if (toast) toast.remove();
+                    }, 6000);
+                </script>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
 
 
