@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width-device-width, initial-scale= 1.0">
+        <title>{% block title %} Formizz {% endblock %} </title>
+        <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css"/>
+        <script src="https://cdm.tailwindcss.com"></script>
+        <script>
+            (function(){
+            const saved = localStorage.getItem('theme');
+            const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)')).matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme' , theme);
+        })():
+        </script>
+        {% block head_extra %}{% endblock %}
+</head>
+<body class="bg-base-200 text-base-content">
+    <header class="border-b border-base-300 bg-base-100">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-6">
+                <a href="{{ url_for('index') }}" class="text-lg font-semibold">Formizz</a>
+                <nav class="flex items-center gap-4 text-sm">
+                    <a href="{{ url_for('index') }}"
+                       class="{% if request.endpoint == 'index' %}text-primary font-semibold{% else %}text-base-content/60 hover:text-base-content{% endif %}">
+                        Home
+                    </a>
+                    {% if current_user %}
+                        <a href="{{ url_for('test_history') }}"
+                           class="{% if request.endpoint in ['test_history', 'test_details'] %}text-primary font-semibold{% else %}text-base-content/60 hover:text-base-content{% endif %}">
+                            History
+                        </a>
+                        <a href="{{ url_for('admin') }}"
+                           class="{% if request.endpoint in ['admin', 'edit_table', 'create_table', 'add_question', 'edit_question', 'delete_question'] %}text-primary font-semibold{% else %}text-base-content/60 hover:text-base-content{% endif %}">
+                            Admin
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+
+
+
+
