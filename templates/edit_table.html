@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Table{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold text-base-content">Table: <span class="text-primary">{{ table_name }}</span></h1>
+    <button class="btn btn-primary" onclick="add_question_modal.showModal()">+ Add New Question</button>
+</div>
+
+<dialog id="add_question_modal" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-lg mb-4">Add New Question</h3>
+        <form action="{{ url_for('add_question', table_name=table_name) }}" method="post" class="space-y-3">
+            <textarea name="question" placeholder="Enter Question" required class="textarea textarea-bordered w-full h-20"></textarea>
+            <textarea name="answer" placeholder="Enter Expected Answer" required class="textarea textarea-bordered w-full h-20"></textarea>
+            <div class="form-control w-full">
+                <label class="label"><span class="label-text">Answer lines (default: 1)</span></label>
+                <input type="number" name="answer_lines" min="1" value="1" required class="input input-bordered w-full">
+            </div>
+            <div class="modal-action">
+                <button type="button" class="btn btn-ghost" onclick="add_question_modal.close()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Question</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<h2 class="text-xl font-semibold mb-4 opacity-80">Existing Questions ({{ questions|length }})</h2>
+
+
