@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Quiz Completed{% endblock %}
+{% block content %}
+
+<header class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Quiz completed</h1>
+</header>
+
+<section class="mb-6">
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="inline-flex items-center gap-2 rounded-md bg-base-200 px-3 py-1.5 text-sm text-base-content/80 ring-1 ring-inset ring-base-300">
+      <span class="font-medium">Total points</span>
+      <span class="font-medium"><strong>{{ total_points }}</strong> / {{ max_points }}</span>
+    </div>
+  </div>
+</section>
+
+{% if attempted_answers and attempted_answers|length > 0 %}
+  <section>
+    <h2 class="mb-3 text-lg font-medium">Your answers and scores</h2>
+    <div class="overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-sm">
+      <table class="min-w-full divide-y divide-base-300">
+        <thead class="bg-base-200">
+          <tr>
+            <th scope="col" class="w-[35%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Question</th>
+            <th scope="col" class="w-[30%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Your answer</th>
+            <th scope="col" class="w-[25%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Reference</th>
+            <th scope="col" class="w-[10%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Score</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-base-300/60 bg-base-100">
+          {% for item in attempted_answers %}
+            <tr class="align-top">
+              <td class="px-4 py-3 text-sm text-base-content">{{ item.question }}</td>
+              <td class="px-4 py-3 text-sm text-base-content/80">{{ item.answer }}</td>
+              <td class="px-4 py-3 text-sm text-base-content/80">{{ item.expected }}</td>
+              <td class="px-4 py-3 text-sm font-semibold text-base-content">{{ item.score_label }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <p class="mt-2 text-sm text-base-content/60">No answers were submitted.</p>
+{% endif %}
+
+<div class="mt-8 flex gap-4">
+  <a class="btn btn-primary" href="{{ url_for('index') }}">
+    Back to start
+  </a>
+  <a class="btn btn-neutral" href="{{ url_for('test_history') }}">
+    View Test History
+  </a>
+</div>
+{% endblock %}
+
+
