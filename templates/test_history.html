@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Test History{% endblock %}
+
+{% block content %}
+<header class="mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Test History</h1>
+</header>
+
+{% if attempts and attempts|length > 0 %}
+  <div class="overflow-hidden rounded-lg border border-base-300 bg-base-100 shadow-sm">
+    <table class="min-w-full divide-y divide-base-300">
+      <thead class="bg-base-200">
+        <tr>
+          <th scope="col" class="w-[33%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Test Name</th>
+          <th scope="col" class="w-[23%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Score</th>
+          <th scope="col" class="w-[23%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Percentage</th>
+          <th scope="col" class="w-[15%] px-4 py-3 text-left text-sm font-semibold text-base-content/80">Date</th>
+          <th scope="col" class="w-[6%] px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-base-300/60 bg-base-100">
+        {% for attempt in attempts %}
+          <tr
+            class="group cursor-pointer transition-colors hover:bg-primary/5"
+            onclick="window.location = this.dataset.href"
+            data-href="{{ url_for('test_details', attempt_id=attempt.id) }}"
+          >
+            <td class="px-4 py-3 text-sm text-base-content">
+              <a href="{{ url_for('test_details', attempt_id=attempt.id) }}" class="font-medium text-base-content group-hover:text-primary group-hover:underline">
+                {{ attempt.test_name }}
+              </a>
+            </td>
+            <td class="px-4 py-3 text-sm font-medium text-base-content">{{ attempt.score }} / {{ attempt.max_score }}</td>
+            <td class="px-4 py-3 text-sm text-base-content/80">
+              <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium {% if attempt.score / attempt.max_score >= 0.8 %}bg-success/15 text-success{% elif attempt.score / attempt.max_score >= 0.6 %}bg-warning/15 text-warning{% else %}bg-error/15 text-error{% endif %}">
+                {{ (attempt.score / attempt.max_score * 100)|int }}%
+              </span>
+            </td>
+            <td class="px-4 py-3 text-sm text-base-content/60">{{ attempt.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="px-4 py-3 text-right">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="inline-block h-4 w-4 text-base-content/30 transition-all group-hover:translate-x-0.5 group-hover:text-primary">
+                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd"></path>
+              </svg>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="rounded-lg border border-base-300 bg-base-200 p-6">
+    <p class="text-center text-base-content/60">No test attempts yet. <a href="{{ url_for('index') }}" class="link link-primary font-medium">Start a quiz</a> to create your first test attempt.</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+
+<td class="px-4 py-3 text-sm text-base-content/60">{{attempt.created_at.strftime('%Y-%m-%d %H:%M')}}</td>
+<td class="text-center text-base-content/60">No test attempts yet.</td> <href="{{url_for('index')}}" class="link link-primary font-medium">Start a quiz</href>
