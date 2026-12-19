@@ -1,7 +1,7 @@
 services:
   quizapp:
     build: .
-    image:
+    image: formizz:latest
     environment:
       FLASK_ENV: production
       SECRET_KEY: ${SECRET_KEY}

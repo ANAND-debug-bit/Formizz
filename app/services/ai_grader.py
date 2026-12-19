@@ -30,7 +30,7 @@ class AIGrader:
         )
 
         try:
-            response = self.client.generate_content(model = self.model_name , contents = prompt )
+            response = self.client.models.generate_content(model = self.model_name , contents = prompt )
             raw = (response.text or "").strip()
             match = re.search(r"(-?\d+)", raw)
             score = int(match.group(1)) if match else 0 
