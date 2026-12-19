@@ -12,7 +12,7 @@ class AuthRoutesTestCase(unittest.TestCase):
     def setUpClass(cls):
         fd, cls._quiz_db_file = tempfile.mkstemp(prefix="quizapp_auth_quiz_", suffix=".db")
         os.close(fd)
-        fd, cls._users_db_file = tempfile.mkstemp(prefix="quizapp_auth_users_", suffix=".db")
+        fd, cls._unused_users_db_file = tempfile.mkstemp(prefix="quizapp_auth_users_", suffix=".db")
         os.close(fd)
         cls._user_quiz_db_dir = tempfile.mkdtemp(prefix="quizapp_auth_user_quiz_")
 
@@ -20,8 +20,6 @@ class AuthRoutesTestCase(unittest.TestCase):
             {
                 "TESTING": True,
                 "SQLALCHEMY_DATABASE_URI": f"sqlite:///{cls._quiz_db_file}",
-                "SQLALCHEMY_BINDS": {"auth": f"sqlite:///{cls._users_db_file}"},
-                "USER_QUIZ_DB_DIR": cls._user_quiz_db_dir,
                 "SECRET_KEY": "test-secret",
             }
         )
@@ -32,12 +30,11 @@ class AuthRoutesTestCase(unittest.TestCase):
             db.session.remove()
             db.drop_all()
             db.engine.dispose()
-            db.engines["auth"].dispose()
 
         if os.path.exists(cls._quiz_db_file):
             os.remove(cls._quiz_db_file)
-        if os.path.exists(cls._users_db_file):
-            os.remove(cls._users_db_file)
+        if os.path.exists(cls._unused_users_db_file):
+            os.remove(cls._unused_users_db_file)
         shutil.rmtree(cls._user_quiz_db_dir, ignore_errors=True)
 
     def setUp(self):
