@@ -2,14 +2,14 @@
 <html lang="en" data-theme="light">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width-device-width, initial-scale= 1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %} Formizz {% endblock %} </title>
         <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css"/>
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
             (function(){
             const saved = localStorage.getItem('theme');
-            const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)')).matches ? 'dark' : 'light';
+            const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
             document.documentElement.setAttribute('data-theme' , theme);
         })();
         </script>
@@ -92,8 +92,8 @@
 
     <script>
         (function() { 
-            const root = document.documentElement();
-            const SunIcon = document.getElementById('theme-icon-sun');
+            const root = document.documentElement;
+            const sunIcon = document.getElementById('theme-icon-sun');
             const moonIcon = document.getElementById('theme-icon-moon');
             const toggleBtn = document.getElementById('theme-toggle');
 
@@ -110,8 +110,8 @@
             updateIcons(root.getAttribute('data-theme'));
 
             toggleBtn.addEventListener('click' , function () {
-                const current = root.getAttribute('data-theme') === 'dark' ?'dark' : 'Light' ;
-                const next = current === 'dark' ?'dark' : 'Light' ;
+                const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+                const next = current === 'dark' ? 'light' : 'dark';
                 root.setAttribute('data-theme' , next ) ;
                 localStorage.setItem('theme' , next );
                 updateIcons(next);
@@ -120,6 +120,3 @@
     </script>
     </body>
     </html>
-    
-
-

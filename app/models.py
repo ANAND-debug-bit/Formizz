@@ -2,7 +2,7 @@ import re
 from datetime import datetime
 
 from werkzeug.security import check_password_hash , generate_password_hash
-from sqalchemy import MetaData, Table , inspect
+from sqlalchemy import MetaData, Table , inspect
 from flask_sqlalchemy import SQLAlchemy
 
 
@@ -27,10 +27,10 @@ class TestAttempt(db.Model):
     __bind_key__ = "auth"
 
     id = db.Column(db.Integer , primary_key = True )
-    user_id = db.Column(db.Intger , db.ForeignKey("users.id") , nullable = False )
+    user_id = db.Column(db.Integer , db.ForeignKey("users.id") , nullable = False )
     test_name = db.Column(db.String(255) , nullable = False )
     score = db.Column(db.Integer , nullable = False)
-    max_score = db.Column(db.Text, nullable = False )
+    max_score = db.Column(db.Integer, nullable = False )
     answers = db.Column(db.Text , nullable = False)
     created_at = db.Column(db.DateTime , nullable=False , default=datetime.utcnow)
 
