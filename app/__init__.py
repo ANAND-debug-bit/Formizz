@@ -14,12 +14,18 @@ from .services.ai_grader import AIGrader
 load_dotenv()
 
 
+def _normalize_database_url(database_url: str) -> str:
+    if database_url.startswith("postgres://"):
+        database_url = "postgresql://" + database_url[len("postgres://"):]
+    if database_url.startswith("postgresql://"):
+        database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
+    return database_url
+
+
 def _database_uri(app: Flask) -> str:
     database_url = (os.getenv("DATABASE_URL") or "").strip()
     if database_url:
-        if database_url.startswith("postgres://"):
-            database_url = "postgresql://" + database_url[len("postgres://"):]
-        return database_url
+        return _normalize_database_url(database_url)
 
     os.makedirs(app.instance_path, exist_ok=True)
     return "sqlite:///" + os.path.join(app.instance_path, "formizz.db")
