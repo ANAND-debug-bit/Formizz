@@ -45,7 +45,7 @@ class TestAttempt(db.Model):
             "created_at" : self.created_at , 
         }
 def is_valid_table_name(table_name: str) -> bool:
-        return bool(re.fullmatch(r"[A-Za-z][A-Za-z0-9]*" , table_name or ""))
+    return bool(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", table_name or ""))
 
 def get_table(table_name:str) -> Table:
     if not is_valid_table_name(table_name):
