@@ -4,4 +4,4 @@ flask-sqlalchemy
 python-dotenv
 google-genai
 gunicorn
-psycopg2-binary
+psycopg[binary]
