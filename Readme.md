@@ -19,6 +19,8 @@ An AI-powered quiz application built with Flask and the Google Gemini API.
 - Docker Desktop
 - Google Gemini API key
 
+## Link -- https://interactions-government-wait-groove.trycloudflare.com
+
 ## Configuration
 
 Create a `.env` file in the project folder:
