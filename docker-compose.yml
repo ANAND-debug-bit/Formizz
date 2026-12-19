@@ -1,7 +1,7 @@
 services:
   quizapp:
     build: .
-    image:
+    image: ghcr.io/anand-debug-bit/formizz:main
     environment:
       FLASK_ENV: production
       SECRET_KEY: ${SECRET_KEY}
