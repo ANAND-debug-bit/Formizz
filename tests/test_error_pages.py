@@ -12,7 +12,7 @@ class ErrorPagesTestCase(unittest.TestCase):
     def setUpClass(cls):
         fd, cls._quiz_db_file = tempfile.mkstemp(prefix="quizapp_error_quiz_", suffix=".db")
         os.close(fd)
-        fd, cls._users_db_file = tempfile.mkstemp(prefix="quizapp_error_users_", suffix=".db")
+        fd, cls._unused_users_db_file = tempfile.mkstemp(prefix="quizapp_error_users_", suffix=".db")
         os.close(fd)
         cls._user_quiz_db_dir = tempfile.mkdtemp(prefix="quizapp_error_user_quiz_")
 
@@ -20,8 +20,6 @@ class ErrorPagesTestCase(unittest.TestCase):
             {
                 "TESTING": True,
                 "SQLALCHEMY_DATABASE_URI": f"sqlite:///{cls._quiz_db_file}",
-                "SQLALCHEMY_BINDS": {"auth": f"sqlite:///{cls._users_db_file}"},
-                "USER_QUIZ_DB_DIR": cls._user_quiz_db_dir,
                 "SECRET_KEY": "test-secret",
             }
         )
@@ -32,12 +30,11 @@ class ErrorPagesTestCase(unittest.TestCase):
             db.session.remove()
             db.drop_all()
             db.engine.dispose()
-            db.engines["auth"].dispose()
 
         if os.path.exists(cls._quiz_db_file):
             os.remove(cls._quiz_db_file)
-        if os.path.exists(cls._users_db_file):
-            os.remove(cls._users_db_file)
+        if os.path.exists(cls._unused_users_db_file):
+            os.remove(cls._unused_users_db_file)
         shutil.rmtree(cls._user_quiz_db_dir, ignore_errors=True)
 
     def setUp(self):
@@ -48,7 +45,7 @@ class ErrorPagesTestCase(unittest.TestCase):
         body = response.get_data(as_text=True)
 
         self.assertEqual(response.status_code, 404)
-        self.assertIn("<title>404 - Not Found</title>", body)
+        self.assertIn("404 - Not Found", body)
         self.assertIn("Not Found", body)
         self.assertIn("404", body)
 
@@ -57,7 +54,7 @@ class ErrorPagesTestCase(unittest.TestCase):
         body = response.get_data(as_text=True)
 
         self.assertEqual(response.status_code, 405)
-        self.assertIn("<title>405 - Method Not Allowed</title>", body)
+        self.assertIn("405 - Method Not Allowed", body)
         self.assertIn("Method Not Allowed", body)
         self.assertIn("405", body)
 

@@ -1,12 +1,16 @@
-import os
-import random
 import json
-from pathlib import Path
+import random
 
 from flask import abort, current_app, flash, g, redirect, render_template, request, session, url_for
-from sqlalchemy import Column, Integer, MetaData, Table, Text, create_engine, inspect, select
 
-from ..models import is_valid_table_name, db, TestAttempt
+from ..models import (
+    RESERVED_TABLE_NAMES,
+    QuizQuestion,
+    QuizTable,
+    TestAttempt,
+    db,
+    is_valid_table_name,
+)
 from ..services.ai_grader import AIModelUnavailableError, AIRateLimitError
 
 
@@ -38,50 +42,33 @@ def _save_quiz_state(state: dict) -> None:
     session.modified = True
 
 
-def _get_user_engine():
-    user = g.get("current_user")
-    if user is None:
-        abort(401)
-
-    base_dir = current_app.config.get("USER_QUIZ_DB_DIR", current_app.instance_path)
-    if current_app.config.get("TESTING") and os.path.abspath(str(base_dir)) == os.path.abspath(current_app.instance_path):
-        base_dir = os.path.abspath(
-            os.path.join(os.path.dirname(current_app.root_path), "tests", ".tmp_user_quiz_dbs")
-        )
-    os.makedirs(base_dir, exist_ok=True)
-    db_path = Path(base_dir) / f"quiz_user_{user.id}.db"
-    return create_engine(f"sqlite:///{db_path.as_posix()}")
-
-
-def _is_quiz_table(engine, table_name: str) -> bool:
-    inspector = inspect(engine)
-    column_names = {column["name"] for column in inspector.get_columns(table_name)}
-    return {"question", "answer"}.issubset(column_names)
-
-
-def _list_user_quiz_tables(engine) -> list[str]:
-    inspector = inspect(engine)
-    return [name for name in inspector.get_table_names() if _is_quiz_table(engine, name)]
-
-
-def _get_table_or_abort(engine, table_name: str):
-    if not is_valid_table_name(table_name):
-        abort(400)
-
-    inspector = inspect(engine)
-    if table_name not in inspector.get_table_names():
-        abort(404)
-
-    if not _is_quiz_table(engine, table_name):
-        abort(404)
-
-    return Table(table_name, MetaData(), autoload_with=engine)
-
-
 def _require_login():
     if g.get("current_user") is None:
         return redirect(url_for("login"))
     return None
+
+
+def _current_user():
+    user = g.get("current_user")
+    if user is None:
+        abort(401)
+    return user
+
+
+def _list_user_quiz_tables() -> list[str]:
+    user = _current_user()
+    tables = QuizTable.query.filter_by(user_id=user.id).order_by(QuizTable.name).all()
+    return [table.name for table in tables]
+
+
+def _get_quiz_table_or_abort(table_name: str) -> QuizTable:
+    if not is_valid_table_name(table_name):
+        abort(400)
+
+    quiz_table = QuizTable.query.filter_by(user_id=_current_user().id, name=table_name).first()
+    if quiz_table is None:
+        abort(404)
+    return quiz_table
 
 
 def index():
@@ -90,9 +77,7 @@ def index():
         return login_redirect
 
     _reset_quiz_state()
-    engine = _get_user_engine()
-    table_names = _list_user_quiz_tables(engine)
-    return render_template("index.html", table_names=table_names)
+    return render_template("index.html", table_names=_list_user_quiz_tables())
 
 
 def quiz(table_name):
@@ -100,7 +85,7 @@ def quiz(table_name):
     if login_redirect is not None:
         return login_redirect
 
-    engine = _get_user_engine()
+    quiz_table = _get_quiz_table_or_abort(table_name)
     state = _get_quiz_state()
 
     is_new_table = state["active_quiz_table"] != table_name
@@ -113,9 +98,7 @@ def quiz(table_name):
         }
 
     if not state["remaining_question_ids"]:
-        table = _get_table_or_abort(engine, table_name)
-        with engine.connect() as connection:
-            question_ids = [row.id for row in connection.execute(select(table.c.id)).all()]
+        question_ids = [question.id for question in quiz_table.questions]
         state["remaining_question_ids"] = question_ids
         state["active_quiz_table"] = table_name
         _save_quiz_state(state)
@@ -125,9 +108,7 @@ def quiz(table_name):
         return redirect(url_for("quiz_completed"))
 
     question_id = random.choice(state["remaining_question_ids"])
-    table = _get_table_or_abort(engine, table_name)
-    with engine.connect() as connection:
-        question = connection.execute(select(table).where(table.c.id == question_id)).first()
+    question = QuizQuestion.query.filter_by(id=question_id, quiz_table_id=quiz_table.id).first()
 
     if question is None:
         state["remaining_question_ids"] = [qid for qid in state["remaining_question_ids"] if qid != question_id]
@@ -168,11 +149,8 @@ def answer():
     if question_id not in remaining_ids:
         abort(400)
 
-    engine = _get_user_engine()
-    table = _get_table_or_abort(engine, table_name)
-    with engine.connect() as connection:
-        question = connection.execute(select(table).where(table.c.id == question_id)).first()
-
+    quiz_table = _get_quiz_table_or_abort(table_name)
+    question = QuizQuestion.query.filter_by(id=question_id, quiz_table_id=quiz_table.id).first()
     if question is None:
         abort(404)
 
@@ -246,9 +224,7 @@ def admin():
     if login_redirect is not None:
         return login_redirect
 
-    engine = _get_user_engine()
-    table_names = _list_user_quiz_tables(engine)
-    return render_template("admin.html", table_names=table_names)
+    return render_template("admin.html", table_names=_list_user_quiz_tables())
 
 
 def test_history():
@@ -281,22 +257,14 @@ def create_table():
         return login_redirect
 
     table_name = request.form["table_name"]
-    if not is_valid_table_name(table_name):
-        abort(400)
-    if table_name == "users":
+    if not is_valid_table_name(table_name) or table_name in RESERVED_TABLE_NAMES:
         abort(400)
 
-    engine = _get_user_engine()
-    metadata = MetaData()
-    quiz_table = Table(
-        table_name,
-        metadata,
-        Column("id", Integer, primary_key=True),
-        Column("question", Text),
-        Column("answer", Text),
-        Column("answer_lines", Integer, nullable=False, default=1),
-    )
-    metadata.create_all(engine, tables=[quiz_table], checkfirst=True)
+    user = _current_user()
+    existing = QuizTable.query.filter_by(user_id=user.id, name=table_name).first()
+    if existing is None:
+        db.session.add(QuizTable(user_id=user.id, name=table_name))
+        db.session.commit()
     return redirect(url_for("admin"))
 
 
@@ -305,10 +273,8 @@ def edit_table(table_name):
     if login_redirect is not None:
         return login_redirect
 
-    engine = _get_user_engine()
-    table = _get_table_or_abort(engine, table_name)
-    with engine.connect() as connection:
-        questions = connection.execute(select(table)).all()
+    quiz_table = _get_quiz_table_or_abort(table_name)
+    questions = QuizQuestion.query.filter_by(quiz_table_id=quiz_table.id).order_by(QuizQuestion.id).all()
     return render_template("edit_table.html", table_name=table_name, questions=questions)
 
 
@@ -326,10 +292,16 @@ def add_question(table_name):
     if answer_lines < 1:
         abort(400)
 
-    engine = _get_user_engine()
-    table = _get_table_or_abort(engine, table_name)
-    with engine.begin() as connection:
-        connection.execute(table.insert().values(question=question, answer=answer, answer_lines=answer_lines))
+    quiz_table = _get_quiz_table_or_abort(table_name)
+    db.session.add(
+        QuizQuestion(
+            quiz_table_id=quiz_table.id,
+            question=question,
+            answer=answer,
+            answer_lines=answer_lines,
+        )
+    )
+    db.session.commit()
     return redirect(url_for("edit_table", table_name=table_name))
 
 
@@ -338,8 +310,11 @@ def edit_question(table_name, question_id):
     if login_redirect is not None:
         return login_redirect
 
-    engine = _get_user_engine()
-    table = _get_table_or_abort(engine, table_name)
+    quiz_table = _get_quiz_table_or_abort(table_name)
+    question = QuizQuestion.query.filter_by(id=question_id, quiz_table_id=quiz_table.id).first()
+    if question is None:
+        abort(404)
+
     if request.method == "POST":
         new_question = request.form["question"]
         new_answer = request.form["answer"]
@@ -350,18 +325,12 @@ def edit_question(table_name, question_id):
         if answer_lines < 1:
             abort(400)
 
-        with engine.begin() as connection:
-            connection.execute(
-                table.update()
-                .where(table.c.id == question_id)
-                .values(question=new_question, answer=new_answer, answer_lines=answer_lines)
-            )
+        question.question = new_question
+        question.answer = new_answer
+        question.answer_lines = answer_lines
+        db.session.commit()
         return redirect(url_for("edit_table", table_name=table_name))
 
-    with engine.connect() as connection:
-        question = connection.execute(select(table).where(table.c.id == question_id)).first()
-    if question is None:
-        abort(404)
     return render_template("edit_question.html", table_name=table_name, question=question)
 
 
@@ -370,10 +339,13 @@ def delete_question(table_name, question_id):
     if login_redirect is not None:
         return login_redirect
 
-    engine = _get_user_engine()
-    table = _get_table_or_abort(engine, table_name)
-    with engine.begin() as connection:
-        connection.execute(table.delete().where(table.c.id == question_id))
+    quiz_table = _get_quiz_table_or_abort(table_name)
+    question = QuizQuestion.query.filter_by(id=question_id, quiz_table_id=quiz_table.id).first()
+    if question is None:
+        abort(404)
+
+    db.session.delete(question)
+    db.session.commit()
     return redirect(url_for("edit_table", table_name=table_name))
 
 
