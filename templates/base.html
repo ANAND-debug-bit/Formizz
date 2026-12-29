@@ -14,9 +14,55 @@
         })();
         </script>
         {% block head_extra %}{% endblock %}
+        <style>
+            body {
+                min-height: 100vh;
+                background-image:
+                    linear-gradient(rgba(15, 23, 42, 0.48), rgba(15, 23, 42, 0.48)),
+                    url("{{ url_for('static', filename='bg.jpg') }}");
+                background-size: cover;
+                background-position: center;
+                background-attachment: fixed;
+            }
+
+            html[data-theme="dark"] body {
+                background-image:
+                    linear-gradient(rgba(9, 13, 24, 0.68), rgba(9, 13, 24, 0.68)),
+                    url("{{ url_for('static', filename='bg.jpg') }}");
+            }
+
+            main > h1,
+            main > h2,
+            main > p,
+            main > div > h1,
+            main > div > p,
+            main > header h1,
+            main > header p {
+                color: #f8fafc;
+                text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+            }
+
+            .card,
+            .stats,
+            .hero,
+            header.bg-base-100 {
+                background-color: oklch(var(--b1) / 0.88);
+                backdrop-filter: blur(10px);
+                color: oklch(var(--bc));
+            }
+
+            .card h1,
+            .card h2,
+            .card p,
+            .hero h1,
+            .hero p {
+                color: inherit;
+                text-shadow: none;
+            }
+        </style>
 </head>
-<body class="bg-base-200 text-base-content">
-    <header class="border-b border-base-300 bg-base-100">
+<body class="text-base-content">
+    <header class="border-b border-base-300/60 bg-base-100">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
             <div class="flex items-center gap-6">
                 <a href="{{ url_for('index') }}" class="text-lg font-semibold">Formizz</a>
