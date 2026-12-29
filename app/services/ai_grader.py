@@ -15,12 +15,25 @@ class AIGrader:
         self.model_name = model_name
         self.client = genai.Client(api_key=api_key) if api_key else None
 
+    @staticmethod
+    def _fallback_score(ref_answer: str, user_answer: str) -> int:
+        ref = str(ref_answer).strip().lower()
+        user = str(user_answer).strip().lower()
+        if user == ref:
+            return 10
+        try:
+            if float(user) == float(ref):
+                return 10
+        except ValueError:
+            pass
+        return 0
+
     def score(self, question_text: str, ref_answer: str, user_answer: str) -> int:
-        """
-        Ask Gemini to grade the user's answer 0-10.
-        """
+        if self._fallback_score(ref_answer, user_answer) == 10:
+            return 10
+
         if not self.client:
-            return 10 if user_answer.strip().lower() == str(ref_answer).strip().lower() else 0
+            return 0
 
         prompt = (
             "You are a strict grader. Grade the user's answer to the question against the reference answer.\n"
@@ -36,7 +49,7 @@ class AIGrader:
             response = self.client.models.generate_content(model=self.model_name, contents=prompt)
             raw = (response.text or "").strip()
             match = re.search(r"(-?\d+)", raw)
-            score = int(match.group(1)) if match else 0
+            score = int(match.group(1)) if match else self._fallback_score(ref_answer, user_answer)
         except Exception as error:
             msg = str(error) or ""
             status_code = getattr(error, "status_code", None) or getattr(error, "code", None)
@@ -45,6 +58,6 @@ class AIGrader:
             if status_code == 429:
                 raise AIRateLimitError(msg)
             print(error)
-            score = 0
+            score = self._fallback_score(ref_answer, user_answer)
 
         return max(0, min(10, score))

@@ -46,8 +46,8 @@ def create_app(config_overrides=None):
         if not app.config.get("TESTING"):
             migrate_legacy_sqlite(app)
 
-    api_key = os.getenv("GEMINI_API_KEY")
-    app.config["GEMINI_API_KEY_CONFIGURED"] = bool(api_key and api_key.strip())
+    api_key = (os.getenv("GEMINI_API_KEY") or "").strip() or None
+    app.config["GEMINI_API_KEY_CONFIGURED"] = bool(api_key)
     app.ai_grader = AIGrader(api_key=api_key, model_name="gemini-3-flash-preview")
 
     register_auth_routes(app)
