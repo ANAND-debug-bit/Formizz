@@ -10,9 +10,10 @@ An AI-powered quiz application built with Flask and the Google Gemini API.
 - Database storage for users, quizzes, and test history
 
 ### Screenshots
+<img width="1648" height="954" alt="image" src="https://github.com/user-attachments/assets/de2552f8-35fc-4b0d-b0c5-8ebb0cd3689e" />
 
-[![Screenshot 1](docs/1.png)](docs/1.png)
-[![Screenshot 2](docs/2.png)](docs/2.png)
+<img width="3408" height="1908" alt="image" src="https://github.com/user-attachments/assets/6816475c-c282-4dc6-a99a-9982afdf05c7" />
+
 
 ## Requirements
 
@@ -30,18 +31,7 @@ SECRET_KEY=your_secret_key
 
 Replace both values with your real keys.
 
-## Deployment
-
-### Render
-
-Formizz can run on Render with a free web service and a free Postgres database. The public `onrender.com` link stays the same and does not depend on your computer.
-
-1. Push this repository to GitHub.
-2. In Render, create a new Blueprint and select this repository. Render reads `render.yaml`.
-3. When Render asks for `GEMINI_API_KEY`, paste your Gemini key.
-4. Wait for the deploy to finish, then open the `https://formizz.onrender.com` address Render shows. The exact name can include a suffix if `formizz` is taken.
-
-Render's free Postgres database expires after 30 days. After that, create a new database or upgrade it if you want to keep the accounts and quizzes.
+## Deployment --  Vercel
 
 ### Local Docker
 
@@ -67,6 +57,6 @@ Then open http://localhost:5000
 ## Stack
 
 - Backend: Flask
-- Database: SQLAlchemy, with SQLite locally and Postgres on Render
+- Database: SQLAlchemy, with SQLite locally and Postgres on Neon
 - AI: Google Gemini 3 Flash
-- Deployment: Docker and Render
+- Deployment: Docker and Vercel
